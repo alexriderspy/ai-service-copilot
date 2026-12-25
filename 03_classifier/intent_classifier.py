@@ -19,12 +19,17 @@ class IntentClassifier:
         self.labels = [self.model.config.id2label[i] for i in range(self.model.config.num_labels)]
 
     @torch.no_grad()
-    def predict(self, text: str) -> tuple[str, float]:
-        """Return (intent, confidence between 0 and 1)."""
+    def scores(self, text: str) -> dict[str, float]:
+        """How likely each intent is, between 0 and 1. They add up to 1."""
         inputs = self.tokenizer(text, truncation=True, max_length=128, return_tensors="pt")
         probs = torch.softmax(self.model(**inputs).logits, dim=-1)[0]
-        best = int(probs.argmax())
-        return self.labels[best], float(probs[best])
+        return dict(zip(self.labels, probs.tolist()))
+
+    def predict(self, text: str) -> tuple[str, float]:
+        """Return (intent, confidence between 0 and 1)."""
+        scores = self.scores(text)
+        best = max(scores, key=scores.get)
+        return best, scores[best]
 
 
 @lru_cache

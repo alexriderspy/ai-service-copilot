@@ -1,0 +1,22 @@
+[
+  {"expected_intent": "complaint", "subject": "today's visit", "body": "The engineer did not turn up again today. Our factory has been standing still since morning."},
+  {"expected_intent": "complaint", "subject": "our contract", "body": "We are thinking of moving our contract to another company."},
+  {"expected_intent": "complaint", "subject": "delay", "body": "Because of your delay we lost a full day of production. We will look for another vendor."},
+  {"expected_intent": "complaint", "subject": "call back", "body": "I was promised a call back three times. Nobody called."},
+  {"expected_intent": "complaint", "subject": "last week", "body": "Your team told me one thing and did another. I am disappointed."},
+  {"expected_intent": "complaint", "subject": "hotel", "body": "Two of our guests checked out early because there was no water. The repair was meant to be done on Monday."},
+  {"expected_intent": "complaint", "subject": "renewal", "body": "After what happened in June we will not be renewing with you."},
+  {"expected_intent": "complaint", "subject": "waiting", "body": "I took a day off work and waited at home. No one came and no one phoned."},
+  {"expected_intent": "complaint", "subject": "third time", "body": "This is the third part you have sent and it is the wrong size again."},
+  {"expected_intent": "complaint", "subject": "feedback", "body": "I expected better from a company we have used for ten years."},
+  {"expected_intent": "service_booking", "subject": "visit", "body": "Can your engineer come on Monday? Our factory is closed on Sunday."},
+  {"expected_intent": "service_booking", "subject": "yearly check", "body": "Our contract includes one check a year. Please send someone next week."},
+  {"expected_intent": "other", "subject": "new contract", "body": "We would like to discuss a yearly supply contract for our three hotels."},
+  {"expected_intent": "other", "subject": "feedback form", "body": "I filled in your feedback form last week. Everything was good."},
+  {"expected_intent": "order_status", "subject": "waiting for part", "body": "Still waiting for the impeller, order 50427. When does it arrive?"},
+  {"expected_intent": "order_status", "subject": "wrong date", "body": "The tracking page shows two dates for order 50433. Which one is right?"},
+  {"expected_intent": "technical_question", "subject": "no water", "body": "There is no water on the third floor in the morning. What should I check?"},
+  {"expected_intent": "technical_question", "subject": "stopped again", "body": "The pump stopped after six hours of running. Is it overheating?"},
+  {"expected_intent": "warranty_claim", "subject": "second repair", "body": "The seal is leaking again. Is the second repair also covered by the warranty?"},
+  {"expected_intent": "other", "subject": "thank you", "body": "The engineer came on time and explained everything. Thank you."}
+]

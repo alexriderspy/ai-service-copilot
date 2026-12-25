@@ -95,6 +95,15 @@ TEMPLATES = {
         ("Humming sound", "The {model} hums but the shaft doesn't turn. Is it the capacitor?"),
     ],
     "complaint": [
+        # Calm complaints. The first version only had shouting ones, and missed a customer who was politely leaving.
+        ("Missed appointment", "We kept the {place} open for your technician on {day}. Nobody arrived and nobody informed us."),
+        ("Visit did not happen", "The visit for our {model} was confirmed for {day}. It did not happen, and our work has stopped because of it."),
+        ("Reconsidering", "We have been your customer for many years. After {time} without a working {model}, we are comparing other suppliers."),
+        ("Closing our account", "Following the problems with order {order}, we have decided to buy our pumps elsewhere."),
+        ("Loss of business", "Our {place} was closed for {time} while we waited for your team. This has cost us a lot."),
+        ("Not what we agreed", "Your office said the {part} would be replaced. The technician said something else and left."),
+        ("Wrong item again", "The {part} in order {order} is not the one we asked for. It is the second time."),
+        ("Honest feedback", "I have to say the service on our {model} was not what we are used to from you."),
         ("Very disappointed", "This is the third time the {model} has failed in {time}. Your service is pathetic. I want a refund."),
         ("Worst service", "Your technician never showed up on {day} even after confirming. Totally unprofessional. I am escalating this."),
         ("Complaint against technician", "The technician who came to our {place} was rude and left without fixing the {model}. Very unhappy."),

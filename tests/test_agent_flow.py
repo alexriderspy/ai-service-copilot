@@ -65,6 +65,33 @@ def test_complaint_is_escalated_never_auto_replied(agent):
     assert sent[-1]["approved_by"] == "Asha"
 
 
+def test_quiet_complaint_goes_to_a_person(monkeypatch):
+    """No angry words. It was the one complaint the first model missed."""
+    import nodes
+    monkeypatch.setattr(nodes, "write_audit", lambda *a, **k: None)
+    email = {"subject": "no show", "body": "Our production line stopped for 6 hours waiting for your engineer "
+                                           "who never came. We are reconsidering you as a supplier."}
+    out = nodes.classify({"email_id": "t", "email": email})
+    assert out["intent"] == "complaint"
+
+
+def test_a_small_doubt_is_enough(monkeypatch):
+    """A complaint score of 10% goes to a person even when another intent wins. Below that it doesn't."""
+    import types
+
+    import nodes
+    monkeypatch.setattr(nodes, "write_audit", lambda *a, **k: None)
+
+    def classify_with(complaint):
+        scores = {"other": 1 - complaint, "complaint": complaint}
+        monkeypatch.setattr(nodes, "get_classifier", lambda: types.SimpleNamespace(scores=lambda text: scores))
+        return nodes.classify({"email_id": "t", "email": {"subject": "hello", "body": "a calm email"}})
+
+    assert classify_with(0.33)["intent"] == "complaint"
+    assert "model said other" in classify_with(0.33)["intent_source"]
+    assert classify_with(0.02)["intent"] == "other"
+
+
 def test_booking_waits_for_approval_then_books(agent, monkeypatch):
     import nodes
     monkeypatch.setattr(nodes, "get_llm", lambda **_: FakeListChatModel(responses=["Here are two slots..."]))

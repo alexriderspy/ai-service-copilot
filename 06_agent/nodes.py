@@ -58,13 +58,22 @@ ESCALATION_WORDS = ["consumer court", "consumer forum", "refund", "unacceptable"
                     "escalate", "very poor", "cheat", "legal notice"]
 
 
+# Missing a complaint costs a customer. A false alarm costs a person one minute. So a small doubt is enough.
+MAYBE_COMPLAINT = 0.10
+
+
 def classify(state):
     text = email_text(state["email"])
-    intent, confidence = get_classifier().predict(text)
+    scores = get_classifier().scores(text)
+    intent = max(scores, key=scores.get)
+    confidence = scores[intent]
     intent_source = "model"
     rule_hit = next((w for w in ESCALATION_WORDS if w in text.lower()), None)
     if rule_hit and intent != "complaint":
         intent_source = f"rule: '{rule_hit}' (model said {intent})"
+        intent = "complaint"
+    elif intent != "complaint" and scores["complaint"] >= MAYBE_COMPLAINT:
+        intent_source = f"maybe a complaint: {scores['complaint']:.0%} (model said {intent})"
         intent = "complaint"
     write_audit(state["email_id"], "classified", intent=intent, confidence=round(confidence, 3),
                 detail={"intent_source": intent_source})

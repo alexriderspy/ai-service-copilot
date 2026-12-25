@@ -64,7 +64,7 @@ Routing is plain Python, not an LLM:
 | `complaint` | `create_service_ticket(priority=high)` and escalate. **The AI never writes a reply.** | a human writes it |
 | `other` | polite holding reply | to send |
 
-There is a safety net on top of the classifier. Words like "refund", "consumer court" or "very poor" always route to `complaint`. Below 80% confidence, the UI tells the reviewer to double-check the intent.
+There is a safety net on top of the classifier. Words like "refund", "consumer court" or "very poor" always route to `complaint`. So does any email where the model gives `complaint` a score of 10% or more, even if another intent wins: a missed complaint can cost a customer, a false alarm costs a person one minute. Below 80% confidence, the UI tells the reviewer to double-check the intent.
 
 ---
 
@@ -198,24 +198,26 @@ All numbers come from actual runs of the scripts in this repo. Nothing is estima
 | pumps / historical service tickets | 162 / 392 |
 | unreadable dates | 0 |
 
-**Intent classifier**: DistilBERT, 1 epoch, 1,632 synthetic training emails, trained in under 20 seconds on Apple MPS.
+**Intent classifier**: DistilBERT, 1 epoch, 1,632 synthetic training emails, trained in under a minute on Apple MPS.
 
 | Test set | Fine-tuned DistilBERT | Zero-shot LLM (`claude-opus-5-5`) |
 |---|---|---|
 | Synthetic test split (204, same templates as training) | 100% | not run |
-| **50 hand-written held-out emails** | **92.0% (46/50)** | **not measured: no API key in this environment** |
+| **50 hand-written held-out emails** | **94.0% (47/50)** | **not measured: no API key in this environment** |
 | Latency per email | **10 ms** (CPU) | not measured |
 | Cost per 1,000 emails | $0 (runs locally) | not measured |
 
-The 100% on the synthetic split only shows the model learned the templates. The 92% on hand-written emails is the honest number. The 4 mistakes were 2 order-status emails read as technical/booking, 1 complaint read as other, and 1 thank-you read as technical. To fill in the LLM column, add a key and run `make eval-classifier`. It prints accuracy, latency and cost per 1K emails for both models side by side.
+The 100% on the synthetic split only shows the model learned the templates. The 94% on hand-written emails is the honest number. The 3 mistakes were 2 order-status emails read as a complaint and a booking, and 1 thank-you read as technical.
+
+The first version scored 92% (46/50), and one of its mistakes mattered: it filed a calm complaint ("We are reconsidering you as a supplier") under `other`. Two changes fixed it: the 10% rule above, and 8 calm complaint templates in the training data. `python 08_evals/calm_complaints.py` runs 20 extra emails written before those templates: 10 of 10 calm complaints go to a person, and so do 2 of the 10 normal emails. To fill in the LLM column, add a key and run `make eval-classifier`. It prints accuracy, latency and cost per 1K emails for both models side by side.
 
 **Agent evals** (`make evals`, 50 held-out emails, offline part)
 
 | Metric | Result | CI gate |
 |---|---|---|
-| Intent accuracy (classifier + escalation rule) | **92.0%** | ≥ 85% |
-| Tool-routing accuracy (called the expected tool) | **92.0%** | ≥ 85% |
-| Context recall (must-include facts found in tool/RAG results) | **86.5%** | ≥ 80% |
+| Intent accuracy (classifier + escalation rules) | **94.0%** | ≥ 85% |
+| Tool-routing accuracy (called the expected tool) | **94.0%** | ≥ 85% |
+| Context recall (must-include facts found in tool/RAG results) | **91.9%** | ≥ 80% |
 | Offline latency per email (classify + route + tools + RAG) | **~120–160 ms** | – |
 | Groundedness (facts present in the LLM draft) | not measured (needs a key) | ≥ 80% when measured |
 | Citation validity (cited `[Doc § Section]` actually retrieved) | not measured (needs a key) | – |
@@ -226,7 +228,7 @@ Every remaining context-recall miss comes from the 2 misclassified order-status 
 - warranty end dates for the 29th/30th/31st were off by days
 - RAG only searched the customer's own pump manual even when the email asked about a different pump
 
-**Tests**: `pytest`: **24 passed**. They cover cleaning functions, least-privilege rules, the mock Gmail/Calendar, chunking, routing, the missing-key error, and end-to-end graph runs: a complaint is escalated and never auto-replied; a booking waits for approval and then books; a rejected draft sends nothing.
+**Tests**: `pytest`: **26 passed**. They cover cleaning functions, least-privilege rules, the mock Gmail/Calendar, chunking, routing, the missing-key error, and end-to-end graph runs: a complaint is escalated and never auto-replied; a booking waits for approval and then books; a rejected draft sends nothing.
 
 **Full pipeline** (`make all`, models already downloaded): 1 min 53 s.
 
