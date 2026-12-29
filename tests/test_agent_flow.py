@@ -60,16 +60,16 @@ def test_complaint_is_escalated_never_auto_replied(agent):
     assert snap.values["ticket_id"]
     assert "gmail.send_draft" not in snap.values["tool_calls"]
 
-    app.invoke(Command(resume={"action": "approve", "body": "Sorry, our manager will call you.", "reviewer": "Asha"}), cfg)
+    app.invoke(Command(resume={"action": "approve", "body": "Sorry, our manager will call you.", "reviewer": "Sofia"}), cfg)
     sent = json.loads((tmp / "gmail.json").read_text())["sent"]
-    assert sent[-1]["approved_by"] == "Asha"
+    assert sent[-1]["approved_by"] == "Sofia"
 
 
 def test_quiet_complaint_goes_to_a_person(monkeypatch):
     """No angry words. It was the one complaint the first model missed."""
     import nodes
     monkeypatch.setattr(nodes, "write_audit", lambda *a, **k: None)
-    email = {"subject": "no show", "body": "Our production line stopped for 6 hours waiting for your engineer "
+    email = {"subject": "no show", "body": "Our deliveries stopped for 6 hours waiting for your engineer "
                                            "who never came. We are reconsidering you as a supplier."}
     out = nodes.classify({"email_id": "t", "email": email})
     assert out["intent"] == "complaint"
@@ -87,8 +87,8 @@ def test_a_small_doubt_is_enough(monkeypatch):
         monkeypatch.setattr(nodes, "get_classifier", lambda: types.SimpleNamespace(scores=lambda text: scores))
         return nodes.classify({"email_id": "t", "email": {"subject": "hello", "body": "a calm email"}})
 
-    assert classify_with(0.33)["intent"] == "complaint"
-    assert "model said other" in classify_with(0.33)["intent_source"]
+    assert classify_with(0.16)["intent"] == "complaint"
+    assert "model said other" in classify_with(0.16)["intent_source"]
     assert classify_with(0.02)["intent"] == "other"
 
 
@@ -101,7 +101,7 @@ def test_booking_waits_for_approval_then_books(agent, monkeypatch):
     assert len(snap.values["slots"]) == 2
     events_before = len(json.loads((tmp / "calendar.json").read_text())["events"])
 
-    app.invoke(Command(resume={"action": "approve", "body": snap.values["draft"], "slot_index": 0, "reviewer": "Asha"}), cfg)
+    app.invoke(Command(resume={"action": "approve", "body": snap.values["draft"], "slot_index": 0, "reviewer": "Sofia"}), cfg)
     result = app.get_state(cfg).values["result"]
     assert result["booked"] and result["sent"]
     assert len(json.loads((tmp / "calendar.json").read_text())["events"]) == events_before + 1
@@ -112,5 +112,5 @@ def test_rejected_draft_sends_nothing(agent, monkeypatch):
     monkeypatch.setattr(nodes, "get_llm", lambda **_: FakeListChatModel(responses=["Your order is on the way."]))
     app, tmp = agent
     cfg, _ = run(app, "m001")
-    app.invoke(Command(resume={"action": "reject", "reviewer": "Asha"}), cfg)
+    app.invoke(Command(resume={"action": "reject", "reviewer": "Sofia"}), cfg)
     assert json.loads((tmp / "gmail.json").read_text())["sent"] == []

@@ -1,6 +1,6 @@
 """Chapter 4b: ask a question, get retrieved sources (offline) and an answer with citations (LLM).
 
-Run:  python 04_rag/ask.py "my booster pump keeps clicking on and off"
+Run:  python 04_rag/ask.py "my folding bike clicks when I ride"
 """
 
 import sys
@@ -15,7 +15,7 @@ from retriever import search  # noqa: E402
 from common.llm import LLMNotConfigured, get_llm  # noqa: E402
 
 ANSWER_PROMPT = """Answer the customer's question using ONLY the sources below.
-After each fact, cite its source exactly as written, e.g. [VB-300 Pressure Booster Pump — Owner's Manual § Maintenance schedule].
+After each fact, cite its source exactly as written, e.g. [CX-300 Folding Bike — Owner's Manual § Maintenance schedule].
 If the sources don't contain the answer, say you don't know.
 
 Sources:
@@ -32,7 +32,7 @@ def answer(question: str) -> tuple[str, list[dict]]:
 
 
 def main() -> None:
-    question = " ".join(sys.argv[1:]) or "My VP-100 is making a rattling noise like gravel. What should I check?"
+    question = " ".join(sys.argv[1:]) or "My CX-100 clicks every time I turn the pedals. What should I check?"
     print(f"Question: {question}\n\nRetrieved (offline, local embeddings):")
     for h in search(question):
         print(f"  {h['score']:.3f}  {h['citation']}")

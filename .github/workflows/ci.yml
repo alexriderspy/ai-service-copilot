@@ -88,7 +88,7 @@ jobs:
         run: |
           ssh -i ~/.ssh/ec2.pem "$EC2_USER@$EC2_HOST" bash -s <<'REMOTE'
             set -euo pipefail
-            cd ~/vardhan-copilot
+            cd ~/service-copilot
             git fetch --quiet origin main
             git reset --hard origin/main
             docker compose -f 09_deploy/docker-compose.yml up -d --build

@@ -29,7 +29,7 @@ def test_send_requires_human_approval(mock_inbox):
     draft = gmail_server.create_draft("m001", "Your order is on the way.")
     refused = gmail_server.send_draft(draft["draft_id"], approved_by="  ")
     assert refused["sent"] is False
-    sent = gmail_server.send_draft(draft["draft_id"], approved_by="Asha")
+    sent = gmail_server.send_draft(draft["draft_id"], approved_by="Sofia")
     assert sent["sent"] is True
     assert "m001" not in [m["id"] for m in gmail_server.list_unread()]
 

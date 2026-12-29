@@ -1,5 +1,5 @@
 [project]
-name = "vardhan-service-copilot"
+name = "service-copilot"
 version = "0.1.0"
 description = "AI Forward Deployed Engineer end-to-end project: legacy migration, fine-tuned classifier, RAG, MCP servers, LangGraph agent."
 requires-python = ">=3.11"

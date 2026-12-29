@@ -28,7 +28,7 @@ LEGACY_EXPORTS = LEGACY_DIR / "exports"
 CLIENT_DOCS = ROOT / "01_legacy_data" / "client_docs"  # manuals + warranty policy
 
 # Chapter 2 output: the clean database (SQLite fallback if no Postgres)
-SQLITE_DB = ARTIFACTS / "vardhan.db"
+SQLITE_DB = ARTIFACTS / "copilot.db"
 DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{SQLITE_DB}"
 AGENT_DATABASE_URL = os.getenv("AGENT_DATABASE_URL") or DATABASE_URL
 AGENT_DB_PASSWORD = os.getenv("AGENT_DB_PASSWORD", "change-me")
@@ -50,7 +50,7 @@ MOCK_GMAIL = ARTIFACTS / "mock_gmail.json"
 MOCK_CALENDAR = ARTIFACTS / "mock_calendar.json"
 GOOGLE_CREDENTIALS = Path(os.getenv("GOOGLE_CREDENTIALS_FILE", ROOT / "credentials.json"))
 GOOGLE_TOKEN = ARTIFACTS / "google_token.json"
-SUPPORT_EMAIL = "support@vardhanpumps.example"
+SUPPORT_EMAIL = "support@cometbikes.example"
 
 # Chapter 6: agent
 CHECKPOINT_DB = ARTIFACTS / "agent_checkpoints.db"

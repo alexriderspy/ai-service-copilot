@@ -28,9 +28,9 @@ from prompts import SYSTEM, TASK_BY_INTENT, USER  # noqa: E402
 from retriever import search  # noqa: E402
 
 ORDER_NO = re.compile(r"\b(\d{5})\b")
-SERIAL = re.compile(r"\b(V[PSB]\d{3}-\d{5})\b", re.IGNORECASE)
+SERIAL = re.compile(r"\b(CX\d{3}-\d{5})\b", re.IGNORECASE)
 LOW_CONFIDENCE = 0.80   # below this, the UI warns the reviewer to double-check the intent
-SKILL_BY_MODEL = {"VP-100": "centrifugal", "VS-200": "submersible", "VB-300": "booster"}
+SKILL_BY_MODEL = {"CX-100": "city", "CX-200": "cargo", "CX-300": "folding"}
 
 # Which branch handles which intent.
 ROUTES = {
@@ -54,7 +54,7 @@ def load_email(state):
 
 
 # Safety net on top of the model: angry words always go to a human, whatever the model says.
-ESCALATION_WORDS = ["consumer court", "consumer forum", "refund", "unacceptable", "worst", "pathetic",
+ESCALATION_WORDS = ["small claims", "refund", "unacceptable", "worst", "pathetic",
                     "escalate", "very poor", "cheat", "legal notice"]
 
 
@@ -102,26 +102,26 @@ def search_knowledge(state):
     calls, facts = [], {}
     serials = SERIAL.findall(email_text(email))
     args = {"serial": serials[0].upper()} if serials else {"customer_email": email["from_email"]}
-    pumps = call_tool("company-db", "get_pump_history", args)
-    calls.append("company-db.get_pump_history")
-    facts["pumps"] = pumps.get("pumps", [])
+    bikes = call_tool("company-db", "get_bike_history", args)
+    calls.append("company-db.get_bike_history")
+    facts["bikes"] = bikes.get("bikes", [])
     facts["today"] = date.today().isoformat()
 
-    # Search only the manuals for pumps this email is about (+ the warranty policy):
-    # models named in the email, else the customer's own pumps.
-    models = sorted(models_mentioned(email_text(email)) or {p["model"] for p in facts["pumps"]})
+    # Search only the manuals for bikes this email is about (+ the warranty policy):
+    # models named in the email, else the customer's own bikes.
+    models = sorted(models_mentioned(email_text(email)) or {b["model"] for b in facts["bikes"]})
     files = [f"{m.lower()}-manual.md" for m in models] + ["warranty-policy.md"] if models else None
     query = f"{' '.join(models)} {email['subject']} {email['body']}"
     hits = search(query, k=3, files=files)
     if intent == "warranty_claim":
-        hits += search(f"warranty policy coverage {email['body']}", k=2, files=["warranty-policy.md"])
+        hits += search(f"warranty policy coverage {email['body']}", k=4, files=["warranty-policy.md"])
     calls.append("rag.search_manuals")
     unique = {h["citation"]: h for h in hits}  # drop duplicate chunks
     return {"facts": facts, "sources": list(unique.values()), "slots": [], "tool_calls": calls}
 
 
-MODEL_WORDS = {"VP-100": ["vp-100", "vp100", "centrifugal"], "VS-200": ["vs-200", "vs200", "submersible", "borewell"],
-               "VB-300": ["vb-300", "vb300", "booster"]}
+MODEL_WORDS = {"CX-100": ["cx-100", "cx100", "city bike"], "CX-200": ["cx-200", "cx200", "cargo"],
+               "CX-300": ["cx-300", "cx300", "folding"]}
 
 
 def models_mentioned(text: str) -> set[str]:
@@ -129,21 +129,21 @@ def models_mentioned(text: str) -> set[str]:
     return {model for model, words in MODEL_WORDS.items() if any(w in text for w in words)}
 
 
-def guess_skill(email: dict, pumps: list[dict]) -> str:
-    """Which technician skill this visit needs: from the pump named in the email, else the customer's pump."""
+def guess_skill(email: dict, bikes: list[dict]) -> str:
+    """Which technician skill this visit needs: from the bike named in the email, else the customer's bike."""
     mentioned = sorted(models_mentioned(email_text(email)))
     if mentioned:
         return SKILL_BY_MODEL[mentioned[0]]
-    if pumps:
-        return SKILL_BY_MODEL.get(pumps[0]["model"], "centrifugal")
-    return "centrifugal"
+    if bikes:
+        return SKILL_BY_MODEL.get(bikes[0]["model"], "city")
+    return "city"
 
 
 def find_slots(state):
     email = state["email"]
     customer = call_tool("company-db", "get_customer", {"email": email["from_email"]})
-    pumps = customer.get("pumps", []) if customer.get("found") else []
-    skill = guess_skill(email, pumps)
+    bikes = customer.get("bikes", []) if customer.get("found") else []
+    skill = guess_skill(email, bikes)
     tomorrow = date.today() + timedelta(days=1)
     slots = call_tool("calendar", "find_free_slots", {
         "technician_skill": skill, "start_date": tomorrow.isoformat(),
@@ -197,7 +197,7 @@ def draft_reply(state):
 # ---------------- 4. human in the loop ----------------
 def human_approval(state):
     """Pause the graph. The UI shows the draft and resumes with the human's decision:
-    {"action": "approve" | "reject", "body": "...", "slot_index": 0, "reviewer": "Asha"}"""
+    {"action": "approve" | "reject", "body": "...", "slot_index": 0, "reviewer": "Sofia"}"""
     decision = interrupt({
         "intent": state["intent"], "confidence": state["confidence"], "draft": state.get("draft", ""),
         "slots": state.get("slots", []), "needs_human": state.get("needs_human", ""),

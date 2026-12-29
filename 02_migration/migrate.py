@@ -4,11 +4,11 @@ Steps:
   1. read the wide legacy `jobs` table and the shop CSV exports
   2. dedupe customers (same phone number = same person)
   3. clean dates, amounts, order numbers and free-text statuses
-  4. load customers, pumps, orders, technicians, service_tickets
+  4. load customers, bikes, orders, technicians, service_tickets
   5. create read-only views + the agent role (least privilege)
   6. print a data-quality report
 
-Target: Postgres if DATABASE_URL is set, otherwise SQLite at artifacts/vardhan.db.
+Target: Postgres if DATABASE_URL is set, otherwise SQLite at artifacts/copilot.db.
 
 Run:  python 02_migration/migrate.py
 """
@@ -38,7 +38,7 @@ from cleaning import (  # noqa: E402
     ticket_type_from_note,
 )
 from least_privilege import create_agent_role, create_views  # noqa: E402
-from schema import customers, metadata, orders, pumps, service_tickets, technicians  # noqa: E402
+from schema import bikes, customers, metadata, orders, service_tickets, technicians  # noqa: E402
 
 from common.config import AGENT_DB_PASSWORD, DATABASE_URL, LEGACY_DB, LEGACY_EXPORTS, SQLITE_DB  # noqa: E402
 
@@ -59,7 +59,7 @@ def build_customers(jobs: pd.DataFrame, shop: pd.DataFrame) -> pd.DataFrame:
         pd.DataFrame({"phone": shop.Mobile.map(clean_phone), "name": shop.Customer.map(clean_name),
                       "email": shop["E-mail"].str.strip().str.lower(), "city": ""}),
     ])
-    # Prefer the longest name spelling ("Ramesh Patil" over "R. Patil") and any non-empty email/city.
+    # Prefer the longest name spelling ("Thomas Baker" over "T. Baker") and any non-empty email/city.
     people["name_len"] = people.name.str.len()
     people = people.sort_values("name_len", ascending=False)
     merged = people.groupby("phone").agg(
@@ -80,15 +80,15 @@ def main() -> None:
     report["raw customer rows"] = len(jobs) + len(shop)
     report["unique customers after dedupe"] = len(cust)
 
-    # Pumps: one per serial number
-    pump_rows, bad_dates = {}, 0
+    # Bikes: one per serial number
+    bike_rows, bad_dates = {}, 0
     for job in jobs.itertuples():
         installed = parse_date(job.InstallDate)
         if job.InstallDate and installed is None:
             bad_dates += 1
-        model = clean_model(job.PumpModel)
-        pump_rows[job.PumpSerial] = {
-            "serial": job.PumpSerial, "model": model, "customer_id": phone_to_id[clean_phone(job.Phone)],
+        model = clean_model(job.BikeModel)
+        bike_rows[job.BikeSerial] = {
+            "serial": job.BikeSerial, "model": model, "customer_id": phone_to_id[clean_phone(job.Phone)],
             "install_date": installed,
             "warranty_until": add_months(installed, WARRANTY_MONTHS[model]) if installed else None,
         }
@@ -99,10 +99,10 @@ def main() -> None:
         oid = clean_order_no(job.OrderNo)
         order_rows[oid] = {
             "order_id": oid, "customer_id": phone_to_id[clean_phone(job.Phone)], "item": job.Item,
-            "amount_inr": clean_amount(job.OrderAmt), "status": clean_status(job.OrderStatus),
+            "amount_gbp": clean_amount(job.OrderAmt), "status": clean_status(job.OrderStatus),
             "status_note": job.OrderStatus.strip(),
             "order_date": parse_date(job.OrderDate), "expected_delivery": parse_date(job.ExpectedDelivery),
-            "courier": job.Courier or None, "awb": job.AWB or None, "source": "legacy_db",
+            "courier": job.Courier or None, "tracking": job.Tracking or None, "source": "legacy_db",
         }
     duplicates = 0
     for row in shop.itertuples(index=False):
@@ -110,10 +110,10 @@ def main() -> None:
         duplicates += oid in order_rows
         order_rows[oid] = {
             "order_id": oid, "customer_id": phone_to_id[clean_phone(row.Mobile)], "item": row.Item,
-            "amount_inr": clean_amount(row[5]), "status": clean_status(row.Status),
+            "amount_gbp": clean_amount(row[5]), "status": clean_status(row.Status),
             "status_note": row.Status.strip(),
             "order_date": parse_date(row[7]), "expected_delivery": parse_date(row[8]),
-            "courier": row.Courier or None, "awb": row.AWB or None, "source": "shop_csv",
+            "courier": row.Courier or None, "tracking": row.Tracking or None, "source": "shop_csv",
         }
     report["orders"] = len(order_rows)
     report["orders found in both legacy.db and CSV (merged)"] = duplicates
@@ -123,7 +123,7 @@ def main() -> None:
     for job in jobs[jobs.JobType != "ORDER"].itertuples():
         when = parse_date(job.ServiceDate)
         ticket_rows.append({
-            "customer_id": phone_to_id[clean_phone(job.Phone)], "pump_serial": job.PumpSerial,
+            "customer_id": phone_to_id[clean_phone(job.Phone)], "bike_serial": job.BikeSerial,
             "created_at": datetime.combine(when, datetime.min.time()) if when else None,
             "ticket_type": ticket_type_from_note(job.JobType, job.ServiceNote), "priority": "normal",
             "status": "closed", "summary": job.ServiceNote, "technician": job.Technician, "source": "legacy",
@@ -139,12 +139,12 @@ def main() -> None:
     is_postgres = engine.dialect.name == "postgresql"
     with engine.begin() as conn:
         if is_postgres:
-            for name in ["v_customers", "v_pumps", "v_orders", "v_service_history", "v_technicians"]:
+            for name in ["v_customers", "v_bikes", "v_orders", "v_service_history", "v_technicians"]:
                 conn.exec_driver_sql(f"DROP VIEW IF EXISTS {name}")
         metadata.drop_all(conn)
         metadata.create_all(conn)
         conn.execute(insert(customers), cust.to_dict("records"))
-        conn.execute(insert(pumps), list(pump_rows.values()))
+        conn.execute(insert(bikes), list(bike_rows.values()))
         conn.execute(insert(orders), list(order_rows.values()))
         conn.execute(insert(technicians), tech_rows)
         conn.execute(insert(service_tickets), ticket_rows)
@@ -152,7 +152,7 @@ def main() -> None:
         if is_postgres:
             create_agent_role(conn, AGENT_DB_PASSWORD)
 
-    report["pumps"] = len(pump_rows)
+    report["bikes"] = len(bike_rows)
     report["service tickets (history)"] = len(ticket_rows)
     report["unreadable install dates"] = bad_dates
     report["target"] = "Postgres" if is_postgres else f"SQLite fallback ({SQLITE_DB.name})"

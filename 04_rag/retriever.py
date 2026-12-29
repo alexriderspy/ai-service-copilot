@@ -7,7 +7,7 @@ from embeddings import embed_query
 
 from common.config import CHROMA_DIR
 
-COLLECTION = "vardhan_docs"
+COLLECTION = "client_docs"
 
 
 @lru_cache
@@ -22,7 +22,7 @@ def _collection():
 def search(query: str, k: int = 4, files: list[str] | None = None) -> list[dict]:
     """Return the top-k chunks: text, citation "[doc § section]" and a similarity score.
 
-    files: optionally only search these documents, e.g. ["vp-100-manual.md", "warranty-policy.md"]
+    files: optionally only search these documents, e.g. ["cx-100-manual.md", "warranty-policy.md"]
     """
     where = {"source_file": {"$in": files}} if files else None
     result = _collection().query(query_embeddings=[embed_query(query)], n_results=k, where=where)

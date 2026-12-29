@@ -27,12 +27,12 @@ from common.llm import LLMNotConfigured, cost_usd, get_llm  # noqa: E402
 
 EVAL_FILE = ROOT / "08_evals" / "eval_emails.json"
 
-ZERO_SHOT_PROMPT = """You classify customer emails for Vardhan Pumps & Services, an industrial pump company.
+ZERO_SHOT_PROMPT = """You classify customer emails for Comet Bikes, a company that makes electric bikes.
 Pick exactly one intent:
 - order_status: asking where an order is, delivery date, tracking, order status
 - service_booking: wants a technician visit, installation, maintenance appointment, reschedule
 - warranty_claim: asks if something is covered by warranty, wants a free repair/replacement, extended warranty
-- technical_question: how-to or troubleshooting questions about a pump
+- technical_question: how-to or troubleshooting questions about a bike
 - complaint: angry or unhappy about service/product, wants escalation or refund
 - other: anything else (dealership, jobs, invoices, thanks, address change, quotes)
 

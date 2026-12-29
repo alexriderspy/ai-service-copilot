@@ -25,15 +25,15 @@ use_chapter("05_mcp_servers")
 from graph import forget, process_email, resume, saved_state  # noqa: E402
 from mcp_client import call_tool  # noqa: E402
 
-st.set_page_config(page_title="Vardhan Service Copilot", layout="wide")
+st.set_page_config(page_title="Service Copilot", layout="wide")
 
 INTENT_LABELS = {"order_status": "Order status", "service_booking": "Service booking", "warranty_claim": "Warranty claim",
                  "technical_question": "Technical question", "complaint": "Complaint", "other": "Other"}
 
 # ---------------- sidebar ----------------
-st.sidebar.title("Vardhan Service Copilot")
+st.sidebar.title("Service Copilot")
 page = st.sidebar.radio("Page", ["Inbox", "Audit log"])
-reviewer = st.sidebar.text_input("Your name (reviewer)", value="Asha")
+reviewer = st.sidebar.text_input("Your name (reviewer)", value="Sofia")
 st.sidebar.caption(f"Gmail/Calendar: **{GOOGLE_MODE}** mode")
 st.sidebar.caption(f"LLM: **{LLM_PROVIDER}:{LLM_MODEL}**" + ("" if llm_is_configured() else " (no key set: drafts disabled)"))
 if GOOGLE_MODE == "mock" and st.sidebar.button("Reset demo inbox"):

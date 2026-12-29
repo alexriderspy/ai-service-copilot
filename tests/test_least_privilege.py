@@ -16,8 +16,8 @@ def agent_conn(tmp_path):
     engine = create_engine(f"sqlite:///{path}")
     with engine.begin() as conn:
         metadata.create_all(conn)
-        conn.exec_driver_sql("INSERT INTO customers VALUES (1, 'Ramesh Patil', 'r@x.com', '9822011234', 'Pune')")
-        conn.exec_driver_sql("INSERT INTO technicians VALUES ('T01', 'Suresh', 'centrifugal', '9822000101')")
+        conn.exec_driver_sql("INSERT INTO customers VALUES (1, 'Thomas Baker', 'r@x.com', '7700900123', 'Manchester')")
+        conn.exec_driver_sql("INSERT INTO technicians VALUES ('T01', 'Ben', 'city', '7700900011')")
         create_views(conn)
     con = sqlite3.connect(path)
     con.set_authorizer(agent_authorizer)
@@ -25,7 +25,7 @@ def agent_conn(tmp_path):
 
 
 def test_agent_can_read_views(agent_conn):
-    assert agent_conn.execute("SELECT name FROM v_customers").fetchall() == [("Ramesh Patil",)]
+    assert agent_conn.execute("SELECT name FROM v_customers").fetchall() == [("Thomas Baker",)]
 
 
 @pytest.mark.parametrize("sql", [

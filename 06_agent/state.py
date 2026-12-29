@@ -10,7 +10,7 @@ class EmailState(TypedDict, total=False):
     intent: str                 # one of the 6 intents
     confidence: float           # classifier confidence, 0..1
     intent_source: str          # "model", or the escalation rule that overrode it
-    facts: dict                 # what we looked up (orders, pumps, customer)
+    facts: dict                 # what we looked up (orders, bikes, customer)
     sources: list[dict]         # manual/warranty chunks used, with citations
     slots: list[dict]           # free technician slots (service_booking)
     tool_calls: Annotated[list[str], operator.add]   # every tool we called, in order (appended by each node)

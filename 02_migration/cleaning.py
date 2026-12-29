@@ -21,18 +21,18 @@ def parse_date(text: str | None) -> date | None:
 
 
 def clean_phone(text: str) -> str:
-    """'+91-98220-11234' / '09822011234' -> '9822011234' (last 10 digits)."""
+    """'+44-7700-900123' / '07700900123' -> '7700900123' (last 10 digits)."""
     digits = re.sub(r"\D", "", text or "")
     return digits[-10:]
 
 
 def clean_name(text: str) -> str:
-    """' ramesh patil ' -> 'Ramesh Patil'."""
+    """' thomas baker ' -> 'Thomas Baker'."""
     return " ".join(part.capitalize() for part in (text or "").split())
 
 
 def clean_amount(text) -> float | None:
-    """'Rs. 12,500' / 'INR 12500' / '12500.00' -> 12500.0"""
+    """'£1,850' / 'GBP 1850' / '1850.00' -> 1850.0"""
     cleaned = re.sub(r"[^\d.]", "", str(text or "")).strip(".")
     return float(cleaned) if cleaned else None
 
@@ -44,7 +44,7 @@ def clean_order_no(text: str) -> str | None:
 
 
 def clean_model(text: str) -> str:
-    """'vp100' / 'VP-100 ' -> 'VP-100'"""
+    """'cx100' / 'CX-100 ' -> 'CX-100'"""
     letters_digits = re.sub(r"[^A-Za-z0-9]", "", text or "").upper()
     return f"{letters_digits[:2]}-{letters_digits[2:]}"
 
@@ -73,8 +73,8 @@ def ticket_type_from_note(job_type: str, note: str) -> str:
     return "repair"
 
 
-# Warranty months per pump model, from client_docs/warranty-policy.md
-WARRANTY_MONTHS = {"VP-100": 24, "VS-200": 18, "VB-300": 24}
+# Warranty months per bike model, from client_docs/warranty-policy.md
+WARRANTY_MONTHS = {"CX-100": 24, "CX-200": 18, "CX-300": 24}
 
 
 def add_months(d: date, months: int) -> date:

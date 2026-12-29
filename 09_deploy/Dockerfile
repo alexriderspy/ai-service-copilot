@@ -1,4 +1,4 @@
-# Vardhan Service Copilot: one image for the Streamlit app (MCP servers run inside it over stdio).
+# Service Copilot: one image for the Streamlit app (MCP servers run inside it over stdio).
 FROM python:3.12-slim
 
 WORKDIR /app

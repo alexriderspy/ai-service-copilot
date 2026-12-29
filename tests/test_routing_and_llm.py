@@ -12,9 +12,9 @@ def test_every_intent_has_a_route():
 
 def test_model_detection_and_skills():
     import nodes
-    assert nodes.models_mentioned("my borewell pump") == {"VS-200"}
-    assert nodes.guess_skill({"subject": "", "body": "booster is clicking"}, []) == "booster"
-    assert nodes.guess_skill({"subject": "", "body": "visit please"}, [{"model": "VS-200"}]) == "submersible"
+    assert nodes.models_mentioned("my cargo bike") == {"CX-200"}
+    assert nodes.guess_skill({"subject": "", "body": "folding bike is clicking"}, []) == "folding"
+    assert nodes.guess_skill({"subject": "", "body": "visit please"}, [{"model": "CX-200"}]) == "cargo"
 
 
 def test_missing_key_fails_loudly(monkeypatch):

@@ -20,7 +20,7 @@ from common.config import MOCK_CALENDAR, MOCK_GMAIL  # noqa: E402
 
 SLOT_STARTS = ["09:00", "11:30", "14:30"]
 TECH_IDS = ["T01", "T02", "T03", "T04", "T05"]
-SITES = ["Kothrud", "Baner", "Hinjewadi", "Chakan", "Wakad", "Hadapsar", "Talegaon", "Shirur"]
+SITES = ["Salford", "Didsbury", "Chorlton", "Stockport", "Altrincham", "Bury", "Oldham", "Sale"]
 
 
 def main() -> None:

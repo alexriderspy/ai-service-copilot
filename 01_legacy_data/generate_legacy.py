@@ -9,7 +9,7 @@ Creates (in artifacts/legacy/):
 The mess is on purpose: mixed date formats, free-text status, duplicated
 customers with different spellings, amounts stored as text. Chapter 2 cleans it.
 
-The pump manuals and warranty policy are in 01_legacy_data/client_docs/.
+The bike manuals and warranty policy are in 01_legacy_data/client_docs/.
 
 Run:  python 01_legacy_data/generate_legacy.py
 """
@@ -30,70 +30,72 @@ random.seed(42)
 # Their facts must stay fixed so the agent's answers can be checked.
 HERO_CUSTOMERS = [
     # name, email, phone, city, model, serial, install date
-    ("Ramesh Patil", "ramesh.patil@gmail.com", "9822011234", "Pune", "VP-100", "VP100-23117", date(2025, 2, 14)),
-    ("Sunita Deshmukh", "sunita.deshmukh@yahoo.co.in", "9850123456", "Nashik", "VS-200", "VS200-22058", date(2024, 1, 10)),
-    ("Anil Kulkarni", "anil.k@kulkarniagro.in", "9890456789", "Baramati", "VS-200", "VS200-25211", date(2026, 3, 5)),
-    ("Priya Nair", "priya.nair@outlook.com", "9767001122", "Pune", "VB-300", "VB300-24390", date(2025, 11, 20)),
-    ("Mohammed Shaikh", "m.shaikh@shaikhconstructions.com", "9823344556", "Pimpri", "VP-100", "VP100-21876", date(2023, 6, 1)),
-    ("Kavita Joshi", "kavitajoshi78@gmail.com", "9922113344", "Pune", "VB-300", "VB300-25102", date(2026, 6, 18)),
-    ("Rajesh Iyer", "rajesh.iyer@iyerhotels.com", "9819988776", "Lonavala", "VP-100", "VP100-24555", date(2024, 12, 2)),
-    ("Deepa Gokhale", "deepa.gokhale@gmail.com", "9881234567", "Satara", "VS-200", "VS200-24777", date(2025, 8, 25)),
-    ("Sanjay More", "sanjaymore.farm@gmail.com", "9970012345", "Ahmednagar", "VS-200", "VS200-23940", date(2024, 9, 12)),
-    ("Neha Bhosale", "neha.bhosale@techpark.co.in", "9765432109", "Pune", "VB-300", "VB300-23011", date(2024, 5, 30)),
-    ("Vikram Rao", "vikram.rao@raoindustries.com", "9890011223", "Chakan", "VP-100", "VP100-25330", date(2026, 1, 15)),
-    ("Farida Khan", "farida.khan@gmail.com", "9921445566", "Pune", "VB-300", "VB300-25480", date(2026, 8, 2)),
+    ("Thomas Baker", "thomas.baker@example.com", "7700900123", "Manchester", "CX-100", "CX100-23117", date(2025, 2, 14)),
+    ("Laura Bennett", "laura.bennett@example.com", "7700900214", "Leeds", "CX-200", "CX200-22058", date(2024, 1, 10)),
+    ("Lucas Meyer", "lucas@meyerdeliveries.example", "7700900367", "Sheffield", "CX-200", "CX200-25211", date(2026, 3, 5)),
+    ("Emily Carter", "emily.carter@example.com", "7700900418", "Manchester", "CX-300", "CX300-24390", date(2025, 11, 20)),
+    ("Omar Haddad", "omar@haddadbakery.example", "7700900532", "Salford", "CX-100", "CX100-21876", date(2023, 6, 1)),
+    ("Chloe Martin", "chloe.martin@example.com", "7700900641", "Salford", "CX-300", "CX300-25102", date(2026, 6, 18)),
+    ("Marco Rossi", "marco@rossihotels.example", "7700900705", "Chester", "CX-100", "CX100-24555", date(2024, 12, 2)),
+    ("Hannah Wright", "hannah.wright@example.com", "7700900776", "Liverpool", "CX-200", "CX200-24777", date(2025, 8, 25)),
+    ("Peter Novak", "peter@novakfarmshop.example", "7700900829", "York", "CX-200", "CX200-23940", date(2024, 9, 12)),
+    ("Sarah Collins", "sarah.collins@oakfieldcampus.example", "7700900854", "Manchester", "CX-300", "CX300-23011", date(2024, 5, 30)),
+    ("Simon Walsh", "simon@walshcouriers.example", "7700900913", "Stockport", "CX-100", "CX100-25330", date(2026, 1, 15)),
+    ("Nina Berg", "nina.berg@example.com", "7700900968", "Manchester", "CX-300", "CX300-25480", date(2026, 8, 2)),
 ]
 
-# Orders for hero customers: order no, email, item, amount, status text, order date, expected, courier, awb
+# Orders for hero customers: order no, email, item, amount, status text, order date, expected, courier, tracking
 HERO_ORDERS = [
-    ("50412", "ramesh.patil@gmail.com", "VP-100 mechanical seal kit", 1850, "Dispatched ", date(2026, 10, 15), date(2026, 10, 23), "BlueDart", "7731904412"),
-    ("50433", "priya.nair@outlook.com", "VB-300 pressure tank 8L", 4200, "pending - awaiting stock", date(2026, 10, 12), date(2026, 10, 30), "", ""),
-    ("50398", "m.shaikh@shaikhconstructions.com", "VP-100 pump (2 units)", 31800, "DELIVERD", date(2026, 9, 28), date(2026, 10, 10), "VRL Logistics", "VRL88231"),
-    ("50427", "rajesh.iyer@iyerhotels.com", "VP-100 impeller", 2650, "in transit", date(2026, 10, 14), date(2026, 10, 22), "DTDC", "D40019873"),
-    ("50441", "neha.bhosale@techpark.co.in", "VB-300 pressure switch", 1450, "Cancelled by cust", date(2026, 10, 5), None, "", ""),
-    ("50450", "vikram.rao@raoindustries.com", "VS-200 control panel", 6900, "dispatched", date(2026, 10, 16), date(2026, 10, 24), "BlueDart", "7731905588"),
-    ("50455", "anil.k@kulkarniagro.in", "Stainless steel safety rope 60m", 3100, "on hold - payment", date(2026, 10, 17), None, "", ""),
-    ("50460", "kavitajoshi78@gmail.com", "VB-300 inlet strainer", 450, "Delivered", date(2026, 10, 2), date(2026, 10, 7), "India Post", "EP221045678IN"),
+    ("50412", "thomas.baker@example.com", "CX-100 brake pad set", 24, "Dispatched ", date(2026, 10, 15), date(2026, 10, 23), "ParcelFox", "7731904412"),
+    ("50433", "emily.carter@example.com", "CX-300 spare battery", 420, "pending - awaiting stock", date(2026, 10, 12), date(2026, 10, 30), "", ""),
+    ("50398", "omar@haddadbakery.example", "CX-100 bike (2 units)", 3700, "DELIVERD", date(2026, 9, 28), date(2026, 10, 10), "Northline", "NL88231"),
+    ("50427", "marco@rossihotels.example", "CX-100 handlebar display", 95, "in transit", date(2026, 10, 14), date(2026, 10, 22), "Quickvan", "QV40019873"),
+    ("50441", "sarah.collins@oakfieldcampus.example", "CX-300 charger", 65, "Cancelled by cust", date(2026, 10, 5), None, "", ""),
+    ("50450", "simon@walshcouriers.example", "CX-200 rain cover", 140, "dispatched", date(2026, 10, 16), date(2026, 10, 24), "ParcelFox", "7731905588"),
+    ("50455", "lucas@meyerdeliveries.example", "Chain lock 1.5 m", 80, "on hold - payment", date(2026, 10, 17), None, "", ""),
+    ("50460", "chloe.martin@example.com", "CX-300 phone holder", 18, "Delivered", date(2026, 10, 2), date(2026, 10, 7), "Postbird", "PB221045678"),
 ]
 
-# Past service jobs for hero pumps: serial, date, note, technician
+# Past service jobs for hero bikes: serial, date, note, technician
 HERO_SERVICE = [
-    ("VP100-23117", date(2025, 2, 14), "Installation done, foot valve fitted", "Suresh Pawar"),
-    ("VP100-23117", date(2026, 4, 3), "Seal leak - mech seal replaced under warranty", "Suresh Pawar"),
-    ("VS200-22058", date(2024, 1, 10), "Install in 180ft borewell", "Ganesh Jadhav"),
-    ("VS200-22058", date(2025, 5, 22), "Low flow, water level dropped, pump lowered by 20ft", "Ganesh Jadhav"),
-    ("VS200-25211", date(2026, 3, 5), "Installation, control panel set", "Ganesh Jadhav"),
-    ("VB300-24390", date(2025, 11, 20), "Installed with bypass line", "Amit Shinde"),
-    ("VP100-21876", date(2023, 6, 1), "Installation at site office", "Suresh Pawar"),
-    ("VP100-21876", date(2024, 11, 18), "Motor rewinding - NOT covered, dry run damage", "Rahul Kale"),
-    ("VS200-24777", date(2025, 8, 25), "Installation, 220ft borewell", "Ganesh Jadhav"),
-    ("VS200-23940", date(2024, 9, 12), "Installation farm borewell", "Ganesh Jadhav"),
-    ("VS200-23940", date(2026, 2, 2), "Sand in stages, cleaned. Sand content high - advised filter", "Ganesh Jadhav"),
-    ("VB300-23011", date(2024, 5, 30), "Installation office pantry", "Amit Shinde"),
-    ("VB300-25102", date(2026, 6, 18), "Installation", "Amit Shinde"),
-    ("VP100-25330", date(2026, 1, 15), "Installation at factory", "Rahul Kale"),
-    ("VB300-25480", date(2026, 8, 2), "Installation 3rd floor flat", "Amit Shinde"),
-    ("VP100-24555", date(2024, 12, 2), "Installation hotel kitchen line", "Rahul Kale"),
+    ("CX100-23117", date(2025, 2, 14), "Set up, brakes adjusted", "Ben Harris"),
+    ("CX100-23117", date(2026, 4, 3), "Display dark - replaced under warranty", "Ben Harris"),
+    ("CX200-22058", date(2024, 1, 10), "Set up with front box", "Callum Reid"),
+    ("CX200-22058", date(2025, 5, 22), "Short range, battery measured, 84% left", "Callum Reid"),
+    ("CX200-25211", date(2026, 3, 5), "Set up, front box fitted", "Callum Reid"),
+    ("CX300-24390", date(2025, 11, 20), "Set up, folding shown", "Adam Fletcher"),
+    ("CX100-21876", date(2023, 6, 1), "Set up at the bakery", "Ben Harris"),
+    ("CX100-21876", date(2024, 11, 18), "Motor repair - NOT covered, water damage", "Rosa Marin"),
+    ("CX200-24777", date(2025, 8, 25), "Set up, child seats fitted", "Callum Reid"),
+    ("CX200-23940", date(2024, 9, 12), "Set up at the farm shop", "Callum Reid"),
+    ("CX200-23940", date(2026, 2, 2), "Water in motor, dried. Rides through deep water - advised another road", "Callum Reid"),
+    ("CX300-23011", date(2024, 5, 30), "Set up at the campus office", "Adam Fletcher"),
+    ("CX300-25102", date(2026, 6, 18), "Set up", "Adam Fletcher"),
+    ("CX100-25330", date(2026, 1, 15), "Set up at the depot", "Rosa Marin"),
+    ("CX300-25480", date(2026, 8, 2), "Set up, 3rd floor flat", "Adam Fletcher"),
+    ("CX100-24555", date(2024, 12, 2), "Set up at the hotel", "Rosa Marin"),
 ]
 
 TECHNICIANS = [
-    ("T01", "Suresh Pawar", "centrifugal;booster", "9822000101"),
-    ("T02", "Ganesh Jadhav", "submersible", "9822000102"),
-    ("T03", "Amit Shinde", "booster;centrifugal", "9822000103"),
-    ("T04", "Rahul Kale", "centrifugal;submersible", "9822000104"),
-    ("T05", "Pooja Wagh", "submersible;booster", "9822000105"),
+    ("T01", "Ben Harris", "city;folding", "7700900011"),
+    ("T02", "Callum Reid", "cargo", "7700900012"),
+    ("T03", "Adam Fletcher", "folding;city", "7700900013"),
+    ("T04", "Rosa Marin", "city;cargo", "7700900014"),
+    ("T05", "Freya Lindholm", "cargo;folding", "7700900015"),
 ]
 
-FIRST = ["Amit", "Sachin", "Meera", "Rohit", "Snehal", "Prakash", "Asha", "Nitin", "Swati", "Mahesh",
-         "Pallavi", "Ajay", "Rupali", "Vinod", "Shubham", "Manisha", "Kiran", "Yogesh", "Sneha", "Tushar"]
-LAST = ["Kale", "Pawar", "Jadhav", "Shinde", "Chavan", "Gaikwad", "Salunkhe", "Mane", "Thorat", "Kadam",
-        "Deshpande", "Apte", "Bapat", "Sathe", "Ranade", "Mehta", "Shah", "Agarwal", "Reddy", "Menon"]
-CITIES = ["Pune", "Pune", "Pune", "Pimpri", "Chakan", "Nashik", "Satara", "Baramati", "Ahmednagar", "Lonavala"]
-MODELS = {"VP-100": "VP100", "VS-200": "VS200", "VB-300": "VB300"}
-ITEMS = ["{m} pump", "{m} mechanical seal kit", "{m} impeller", "{m} capacitor", "{m} spare kit"]
+FIRST = ["Adam", "Alice", "Ben", "Clara", "Daniel", "Elena", "Finn", "Grace", "Harry", "Isabel",
+         "Jack", "Julia", "Kevin", "Lena", "Martin", "Megan", "Oliver", "Paula", "Ryan", "Sophie"]
+LAST = ["Adams", "Bell", "Campbell", "Dixon", "Evans", "Fischer", "Garcia", "Hughes", "Jansen", "Kelly",
+        "Lopez", "Morgan", "Nielsen", "Owens", "Price", "Romano", "Schmidt", "Taylor", "Vega", "Young"]
+CITIES = ["Manchester", "Manchester", "Manchester", "Salford", "Stockport", "Leeds", "Liverpool", "Sheffield", "York", "Chester"]
+MODELS = {"CX-100": "CX100", "CX-200": "CX200", "CX-300": "CX300"}
+ITEMS = ["{m} bike", "{m} brake pad set", "{m} charger", "{m} handlebar display", "{m} spare battery"]
 STATUS_TEXT = ["Dispatched", "dispatched ", "DISPATCHED", "Delivered", "delivered", "DELIVERD", "dlvd",
                "in transit", "In-Transit", "pending", "Pending - awaiting stock", "cancelled", "on hold"]
-COURIERS = ["BlueDart", "DTDC", "VRL Logistics", "India Post", "Delhivery"]
+COURIERS = ["ParcelFox", "Northline", "Quickvan", "Postbird", "Redbox Express"]
+# 07700 900000 to 900999 is a range that is never given to real people.
+FREE_PHONES = sorted({f"7700900{n:03d}" for n in range(100, 1000)} - {c[2] for c in HERO_CUSTOMERS})
 
 
 def messy_date(d: date | None) -> str:
@@ -119,11 +121,11 @@ def messy_name(name: str) -> str:
 
 
 def messy_phone(phone: str) -> str:
-    return random.choice([phone, f"+91 {phone}", f"+91-{phone[:5]}-{phone[5:]}", f"0{phone}"])
+    return random.choice([phone, f"+44 {phone}", f"+44-{phone[:4]}-{phone[4:]}", f"0{phone}"])
 
 
 def messy_amount(amount: int) -> str:
-    return random.choice([str(amount), f"Rs. {amount:,}", f"{amount}.00", f"INR {amount}"])
+    return random.choice([str(amount), f"£{amount:,}", f"{amount}.00", f"GBP {amount}"])
 
 
 def messy_order_no(number: str) -> str:
@@ -137,6 +139,7 @@ def random_date(start: date, end: date) -> date:
 def build_filler_customers(n: int) -> list[tuple]:
     """Random customers so the database looks like 15 years of business."""
     customers, used = [], set()
+    phones = random.sample(FREE_PHONES, n)
     serial_no = 10000
     while len(customers) < n:
         name = f"{random.choice(FIRST)} {random.choice(LAST)}"
@@ -145,8 +148,8 @@ def build_filler_customers(n: int) -> list[tuple]:
         used.add(name)
         model = random.choice(list(MODELS))
         serial_no += random.randint(7, 90)
-        email = f"{name.lower().replace(' ', '.')}{random.randint(1, 99)}@gmail.com" if random.random() > 0.2 else ""
-        phone = f"9{random.randint(100000000, 999999999)}"
+        email = f"{name.lower().replace(' ', '.')}{random.randint(1, 99)}@example.com" if random.random() > 0.2 else ""
+        phone = phones[len(customers)]
         customers.append((name, email, phone, random.choice(CITIES), model,
                           f"{MODELS[model]}-{serial_no}", random_date(date(2011, 1, 1), date(2026, 9, 1))))
     return customers
@@ -162,9 +165,9 @@ def main() -> None:
     con.execute("""
         CREATE TABLE jobs (
             JobID INTEGER PRIMARY KEY, JobType TEXT, CustName TEXT, Phone TEXT, Email TEXT, City TEXT,
-            PumpModel TEXT, PumpSerial TEXT, InstallDate TEXT,
+            BikeModel TEXT, BikeSerial TEXT, InstallDate TEXT,
             OrderNo TEXT, OrderDate TEXT, OrderAmt TEXT, OrderStatus TEXT, ExpectedDelivery TEXT,
-            Courier TEXT, AWB TEXT, Item TEXT,
+            Courier TEXT, Tracking TEXT, Item TEXT,
             ServiceDate TEXT, ServiceNote TEXT, Technician TEXT
         )""")
 
@@ -178,8 +181,8 @@ def main() -> None:
             "JobType": fields.get("JobType"), "CustName": messy_name(name), "Phone": messy_phone(phone),
             "Email": email if random.random() > 0.1 or cust in HERO_CUSTOMERS else "",
             "City": random.choice([city, city.upper(), city + " "]),
-            "PumpModel": random.choice([model, model.replace("-", ""), model.lower()]),
-            "PumpSerial": serial, "InstallDate": messy_date(installed),
+            "BikeModel": random.choice([model, model.replace("-", ""), model.lower()]),
+            "BikeSerial": serial, "InstallDate": messy_date(installed),
         }
         row.update(fields)
         rows.append(row)
@@ -197,30 +200,30 @@ def main() -> None:
         for _ in range(random.randint(0, 3)):
             when = random_date(cust[6], date(2026, 10, 1))
             add_row(cust, JobType="Service", ServiceDate=messy_date(when), Technician=random.choice(techs),
-                    ServiceNote=random.choice(["Seal replaced", "Low pressure, strainer cleaned", "Capacitor changed",
-                                               "Noise - bolts tightened", "Annual maintenance", "Motor rewinding"]))
+                    ServiceNote=random.choice(["Brake pads replaced", "Short range, battery measured", "Display changed",
+                                               "Noise - bolts tightened", "Annual maintenance", "Motor replaced"]))
         for _ in range(random.randint(0, 2)):
             order_no += random.randint(3, 40)
             when = random_date(date(2015, 1, 1), date(2025, 12, 31))
             add_row(cust, JobType="ORDER", OrderNo=messy_order_no(str(order_no)), OrderDate=messy_date(when),
-                    OrderAmt=messy_amount(random.randint(4, 300) * 50), OrderStatus=random.choice(STATUS_TEXT[:7]),
+                    OrderAmt=messy_amount(random.randint(4, 300) * 5), OrderStatus=random.choice(STATUS_TEXT[:7]),
                     Item=random.choice(ITEMS).format(m=cust[4]), Courier=random.choice(COURIERS),
-                    ExpectedDelivery=messy_date(when + timedelta(days=6)), AWB=str(random.randint(10**8, 10**9)))
+                    ExpectedDelivery=messy_date(when + timedelta(days=6)), Tracking=str(random.randint(10**8, 10**9)))
 
     # 3. Hero service history and hero orders (the facts the demo relies on)
     serial_to_cust = {c[5]: c for c in HERO_CUSTOMERS}
     for serial, when, note, tech in HERO_SERVICE:
-        if note.startswith("Install"):
+        if note.startswith("Set up"):
             continue  # already added in step 1
         add_row(serial_to_cust[serial], JobType="Service", ServiceDate=messy_date(when), ServiceNote=note, Technician=tech)
-    for number, email, item, amount, status, ordered, expected, courier, awb in HERO_ORDERS[:5]:
+    for number, email, item, amount, status, ordered, expected, courier, tracking in HERO_ORDERS[:5]:
         add_row(by_email[email], JobType="ORDER", OrderNo=messy_order_no(number), OrderDate=messy_date(ordered),
                 OrderAmt=messy_amount(amount), OrderStatus=status, ExpectedDelivery=messy_date(expected),
-                Courier=courier, AWB=awb, Item=item)
+                Courier=courier, Tracking=tracking, Item=item)
 
     random.shuffle(rows)
-    cols = ["JobType", "CustName", "Phone", "Email", "City", "PumpModel", "PumpSerial", "InstallDate", "OrderNo",
-            "OrderDate", "OrderAmt", "OrderStatus", "ExpectedDelivery", "Courier", "AWB", "Item",
+    cols = ["JobType", "CustName", "Phone", "Email", "City", "BikeModel", "BikeSerial", "InstallDate", "OrderNo",
+            "OrderDate", "OrderAmt", "OrderStatus", "ExpectedDelivery", "Courier", "Tracking", "Item",
             "ServiceDate", "ServiceNote", "Technician"]
     con.executemany(f"INSERT INTO jobs ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
                     [[r.get(c, "") for c in cols] for r in rows])
@@ -228,22 +231,22 @@ def main() -> None:
     con.close()
 
     # 4. Web-shop CSV exports: different headers, DD/MM/YYYY dates, some orders duplicated from legacy.db
-    header = ["Order Number", "Customer", "Mobile", "E-mail", "Item", "Amount (INR)", "Status", "Order Dt", "Exp. Delivery", "Courier", "AWB"]
+    header = ["Order Number", "Customer", "Mobile", "E-mail", "Item", "Amount (GBP)", "Status", "Order Dt", "Exp. Delivery", "Courier", "Tracking"]
     shop_orders_2025, shop_orders_2026 = [], []
     for cust in random.sample(all_customers[len(HERO_CUSTOMERS):], 60):
         order_no += random.randint(3, 40)
         when = random_date(date(2025, 1, 1), date(2026, 10, 10))
         row = [f"ORD-{order_no}", cust[0], cust[2], cust[1], random.choice(ITEMS).format(m=cust[4]),
-               random.randint(4, 300) * 50, random.choice(["Delivered", "Dispatched", "Pending"]),
+               random.randint(4, 300) * 5, random.choice(["Delivered", "Dispatched", "Pending"]),
                when.strftime("%d/%m/%Y"), (when + timedelta(days=6)).strftime("%d/%m/%Y"),
                random.choice(COURIERS), str(random.randint(10**8, 10**9))]
         (shop_orders_2025 if when.year == 2025 else shop_orders_2026).append(row)
     # Hero orders: the last 3 exist only in the CSV; two others are duplicated in both places.
-    for number, email, item, amount, status, ordered, expected, courier, awb in HERO_ORDERS[3:]:
+    for number, email, item, amount, status, ordered, expected, courier, tracking in HERO_ORDERS[3:]:
         cust = by_email[email]
         shop_orders_2026.append([f"ORD-{number}", cust[0], cust[2], email, item, amount, status,
                                  ordered.strftime("%d/%m/%Y"), expected.strftime("%d/%m/%Y") if expected else "",
-                                 courier, awb])
+                                 courier, tracking])
     for name, data in [("orders_2025.csv", shop_orders_2025), ("orders_2026.csv", shop_orders_2026)]:
         with open(LEGACY_EXPORTS / name, "w", newline="") as f:
             writer = csv.writer(f)

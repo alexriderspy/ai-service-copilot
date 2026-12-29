@@ -4,13 +4,13 @@ services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_USER: vardhan
-      POSTGRES_PASSWORD: vardhan
-      POSTGRES_DB: vardhan
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: copilot
+      POSTGRES_DB: copilot
     ports: ["5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U vardhan"]
+      test: ["CMD-SHELL", "pg_isready -U copilot"]
       interval: 5s
       retries: 10
 
@@ -24,9 +24,9 @@ services:
       - path: ../.env          # your LLM key etc. Optional: the app runs without it (no drafts).
         required: false
     environment:
-      DATABASE_URL: postgresql+psycopg://vardhan:vardhan@postgres:5432/vardhan
+      DATABASE_URL: postgresql+psycopg://copilot:copilot@postgres:5432/copilot
       # The agent connects as the least-privilege role the migration creates:
-      AGENT_DATABASE_URL: postgresql+psycopg://copilot_agent:${AGENT_DB_PASSWORD:-change-me}@postgres:5432/vardhan
+      AGENT_DATABASE_URL: postgresql+psycopg://copilot_agent:${AGENT_DB_PASSWORD:-change-me}@postgres:5432/copilot
       AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-change-me}
     ports: ["8501:8501"]
     volumes:

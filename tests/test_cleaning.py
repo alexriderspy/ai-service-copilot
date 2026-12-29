@@ -12,11 +12,11 @@ def test_parse_every_legacy_date_format():
 
 
 def test_clean_identifiers():
-    assert clean_phone("+91-98220-11234") == clean_phone("09822011234") == "9822011234"
-    assert clean_name(" ramesh patil ") == "Ramesh Patil"
-    assert clean_amount("Rs. 12,500") == clean_amount("INR 12500") == clean_amount("12500.00") == 12500.0
+    assert clean_phone("+44-7700-900123") == clean_phone("07700900123") == "7700900123"
+    assert clean_name(" thomas baker ") == "Thomas Baker"
+    assert clean_amount("£1,850") == clean_amount("GBP 1850") == clean_amount("1850.00") == 1850.0
     assert clean_order_no("#50412") == clean_order_no("ord50412") == "ORD-50412"
-    assert clean_model("vp100") == clean_model("VP-100") == "VP-100"
+    assert clean_model("cx100") == clean_model("CX-100") == "CX-100"
 
 
 def test_free_text_status():

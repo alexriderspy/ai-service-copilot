@@ -1,12 +1,12 @@
-# Vardhan Service Copilot
+# Service Copilot
 
-An end-to-end "AI Forward Deployed Engineer" project. A fictional client, **Vardhan Pumps & Services** (Pune), gets about 300 customer emails a day. A person reads each one, searches 3 systems and replies, and replies take 1 to 2 days. The client's brief was vague on purpose: *"We want AI to handle our customer emails."*
+An end-to-end "AI Forward Deployed Engineer" project. A fictional client, **Comet Bikes** (an e-bike maker in Manchester), gets about 300 customer emails a day. A person reads each one, searches 3 systems and replies, and replies take 1 to 2 days. The client's brief was vague on purpose: *"We want AI to handle our customer emails."*
 
 This repo is what we build for them:
 
 1. **Migrate** a messy legacy SQLite file and CSV exports into Postgres, with a read-only role for the agent.
 2. **Fine-tune** a DistilBERT email-intent classifier with 6 intents.
-3. **RAG** over the pump manuals and warranty policy, using Chroma, local `bge-small` embeddings and citations.
+3. **RAG** over the bike manuals and warranty policy, using Chroma, local `bge-small` embeddings and citations.
 4. **Three MCP servers** built on the official `mcp` Python SDK: `company-db`, `gmail` and `calendar`. Gmail and Calendar each have a mock mode and a real Google mode.
 5. **A LangGraph agent** that runs classify → route → tools/RAG → draft → **human approval** → act → audit log.
 6. **A Streamlit UI** with Approve / Edit / Reject, plus an audit log page.
@@ -46,7 +46,7 @@ Everything runs on a laptop with **no Google account and no paid LLM key**. Only
  │ Google Cal  │            ▼
  └─────────────┘   ┌──────────────────┐        ┌──────────────────────────┐
                    │ Postgres         │ ◄───── │ 02_migration             │ ◄── legacy.db (1 wide table)
-                   │ customers pumps  │        │ dedupe · clean dates ·   │ ◄── orders_*.csv
+                   │ customers bikes  │        │ dedupe · clean dates ·   │ ◄── orders_*.csv
                    │ orders tickets   │        │ statuses · amounts       │ ◄── technicians.csv
                    │ technicians      │        └──────────────────────────┘
                    │ agent_audit_log  │
@@ -58,13 +58,13 @@ Routing is plain Python, not an LLM:
 | Intent | What the agent does | Human approval |
 |---|---|---|
 | `order_status` | `company-db.get_order_status` (order number from the email, or the sender's recent orders) | to send |
-| `technical_question` | `company-db.get_pump_history` + RAG over the customer's pump manual | to send |
-| `warranty_claim` | `get_pump_history` (install date, warranty end) + RAG over the manual and warranty policy | to send |
+| `technical_question` | `company-db.get_bike_history` + RAG over the customer's bike manual | to send |
+| `warranty_claim` | `get_bike_history` (install date, warranty end) + RAG over the manual and warranty policy | to send |
 | `service_booking` | `get_customer` → skill needed → `calendar.find_free_slots` → proposes 2 slots | to send **and** to book |
 | `complaint` | `create_service_ticket(priority=high)` and escalate. **The AI never writes a reply.** | a human writes it |
 | `other` | polite holding reply | to send |
 
-There is a safety net on top of the classifier. Words like "refund", "consumer court" or "very poor" always route to `complaint`. So does any email where the model gives `complaint` a score of 10% or more, even if another intent wins: a missed complaint can cost a customer, a false alarm costs a person one minute. Below 80% confidence, the UI tells the reviewer to double-check the intent.
+There is a safety net on top of the classifier. Words like "refund", "small claims" or "very poor" always route to `complaint`. So does any email where the model gives `complaint` a score of 10% or more, even if another intent wins: a missed complaint can cost a customer, a false alarm costs a person one minute. Below 80% confidence, the UI tells the reviewer to double-check the intent.
 
 ---
 
@@ -75,7 +75,7 @@ You need Python 3.11+. [`uv`](https://docs.astral.sh/uv/) is optional but faster
 ```bash
 cd project
 make setup          # creates .venv, installs requirements, copies .env.example -> .env
-make all            # builds everything and runs tests + evals (~2 min after the first model downloads)
+make all            # builds everything and runs tests + evals (a few minutes after the first model downloads)
 make app            # opens the UI at http://localhost:8501
 ```
 
@@ -118,7 +118,7 @@ All downloads and generated files (models, Chroma index, databases, mock inbox) 
 
 | # | Folder | Run | What you see |
 |---|---|---|---|
-| 1 | `01_legacy_data/` | `make data` | `legacy.db` with one wide `jobs` table (5 date formats, free-text status like `DELIVERD`, the same customer typed 5 ways, amounts like `Rs. 12,500`), plus CSV exports with different column names. The manuals and warranty policy are in `client_docs/`. |
+| 1 | `01_legacy_data/` | `make data` | `legacy.db` with one wide `jobs` table (5 date formats, free-text status like `DELIVERD`, the same customer typed 5 ways, amounts like `£1,850`), plus CSV exports with different column names. The manuals and warranty policy are in `client_docs/`. |
 | 2 | `02_migration/` | `make migrate` | A data-quality report. Clean tables, `v_*` views, and the `copilot_agent` role. |
 | 3 | `03_classifier/` | `make classifier-data train eval-classifier` | 2,040 synthetic labelled emails (no API), a plain PyTorch fine-tuning loop, and fine-tuned vs zero-shot LLM on 50 hand-written emails. |
 | 4 | `04_rag/` | `make rag ask` | One chunk per `##` heading, local embeddings, and retrieval with `[Doc § Section]` citations. |
@@ -133,7 +133,7 @@ Useful agent commands:
 ```bash
 python 06_agent/run_agent.py m021                  # one email (a complaint: no LLM needed at all)
 python 06_agent/run_agent.py --all                 # the whole inbox
-python 06_agent/run_agent.py m021 --approve Asha   # resume a paused email: approve
+python 06_agent/run_agent.py m021 --approve Sofia  # resume a paused email: approve
 python 06_agent/run_agent.py m021 --reject         # or reject
 make reset                                         # fresh inbox + calendar, forget agent runs
 ```
@@ -146,7 +146,7 @@ make reset                                         # fresh inbox + calendar, for
 
 **Mock mode** (`GOOGLE_MODE=mock`, the default):
 - The inbox is `artifacts/mock_gmail.json`: 30 realistic unread emails covering all 6 intents, about the same customers, orders and serial numbers that are in the database.
-- The calendar is `artifacts/mock_calendar.json`: 5 technicians with skills (centrifugal / submersible / booster) and about 60% of their 2-hour slots already booked over the next 14 days.
+- The calendar is `artifacts/mock_calendar.json`: 5 technicians with skills (city / cargo / folding) and about 60% of their 2-hour slots already booked over the next 14 days.
 - "Sending" moves a draft to `sent` and marks the email read. `make reset` restores everything.
 
 **Real mode** (`GOOGLE_MODE=real`) uses your own Gmail and Google Calendar:
@@ -165,7 +165,7 @@ Scopes: `gmail.modify` (read, mark as read, drafts, send) and `calendar`. Use a 
 ## Database: Postgres, or the SQLite fallback
 
 - With `DATABASE_URL` set to Postgres, the migration creates the tables, the `v_*` views, and a **`copilot_agent` login role**. That role can only `SELECT` the views, `SELECT/INSERT/UPDATE` `service_tickets`, and `INSERT` into `agent_audit_log`. Point `AGENT_DATABASE_URL` at that role.
-- With **no `DATABASE_URL`**, everything uses SQLite at `artifacts/vardhan.db`, so the demo runs anywhere without Docker. SQLite has no roles, so `common/db.py` installs a **SQLite authorizer**: a function SQLite calls before every read and write. It enforces the same rules. The agent can't read raw tables (for example, technicians' phone numbers), can't update or delete, and can't change the schema.
+- With **no `DATABASE_URL`**, everything uses SQLite at `artifacts/copilot.db`, so the demo runs anywhere without Docker. SQLite has no roles, so `common/db.py` installs a **SQLite authorizer**: a function SQLite calls before every read and write. It enforces the same rules. The agent can't read raw tables (for example, technicians' phone numbers), can't update or delete, and can't change the schema.
 - The UI's audit-log page and the migration use the admin connection. The agent and its MCP servers only ever use the restricted one.
 
 Postgres via Docker:
@@ -177,14 +177,14 @@ docker compose -f 09_deploy/docker-compose.yml up --build    # postgres:16 + the
 Postgres without Docker (local install):
 
 ```bash
-DATABASE_URL=postgresql+psycopg://vardhan:vardhan@localhost:5432/vardhan \
-AGENT_DATABASE_URL=postgresql+psycopg://copilot_agent:change-me@localhost:5432/vardhan \
+DATABASE_URL=postgresql+psycopg://copilot:copilot@localhost:5432/copilot \
+AGENT_DATABASE_URL=postgresql+psycopg://copilot_agent:change-me@localhost:5432/copilot \
 python 02_migration/migrate.py
 ```
 
 ---
 
-## Results (measured on 20 Oct 2026, MacBook, Apple Silicon)
+## Results (measured on 29 Dec 2026, MacBook, Apple Silicon)
 
 All numbers come from actual runs of the scripts in this repo. Nothing is estimated.
 
@@ -192,10 +192,10 @@ All numbers come from actual runs of the scripts in this repo. Nothing is estima
 
 | | |
 |---|---|
-| legacy `jobs` rows + shop CSV rows | 561 + 65 |
-| customer rows before → after dedupe (key: phone number) | 626 → **162** |
-| orders (2 found in both legacy.db and CSV, merged) | 232 |
-| pumps / historical service tickets | 162 / 392 |
+| legacy `jobs` rows + shop CSV rows | 554 + 65 |
+| customer rows before → after dedupe (key: phone number) | 619 → **162** |
+| orders (2 found in both legacy.db and CSV, merged) | 221 |
+| bikes / historical service tickets | 162 / 396 |
 | unreadable dates | 0 |
 
 **Intent classifier**: DistilBERT, 1 epoch, 1,632 synthetic training emails, trained in under a minute on Apple MPS.
@@ -203,34 +203,32 @@ All numbers come from actual runs of the scripts in this repo. Nothing is estima
 | Test set | Fine-tuned DistilBERT | Zero-shot LLM (`claude-opus-5-5`) |
 |---|---|---|
 | Synthetic test split (204, same templates as training) | 100% | not run |
-| **50 hand-written held-out emails** | **94.0% (47/50)** | **not measured: no API key in this environment** |
+| **50 hand-written held-out emails** | **92.0% (46/50)** | **not measured: no API key in this environment** |
 | Latency per email | **10 ms** (CPU) | not measured |
 | Cost per 1,000 emails | $0 (runs locally) | not measured |
 
-The 100% on the synthetic split only shows the model learned the templates. The 94% on hand-written emails is the honest number. The 3 mistakes were 2 order-status emails read as a complaint and a booking, and 1 thank-you read as technical.
+The 100% on the synthetic split only shows the model learned the templates. The 92% on hand-written emails is the honest number. All 8 complaints were caught. The 4 mistakes were 2 order-status emails read as a technical question and a booking, 1 booking read as other, and 1 change of address read as a booking.
 
-The first version scored 92% (46/50), and one of its mistakes mattered: it filed a calm complaint ("We are reconsidering you as a supplier") under `other`. Two changes fixed it: the 10% rule above, and 8 calm complaint templates in the training data. `python 08_evals/calm_complaints.py` runs 20 extra emails written before those templates: 10 of 10 calm complaints go to a person, and so do 2 of the 10 normal emails. To fill in the LLM column, add a key and run `make eval-classifier`. It prints accuracy, latency and cost per 1K emails for both models side by side.
+The first version scored 98% (49/50) here, but the complaints in this set are mostly angry ones. On 20 extra emails (10 calm complaints, 10 similar normal ones, `python 08_evals/calm_complaints.py`) it got 6 of the 10 calm complaints wrong. It filed "After what happened in June we will not be renewing with you" under `other`. Two changes fixed it. With the 10% rule above, 8 of 10 reach a person. With 8 calm complaint templates in the training data as well (written after the 20 emails), all 10 do, and none of the 10 normal emails. It cost 3 emails on the first set, 49 down to 46. To fill in the LLM column, add a key and run `make eval-classifier`. It prints accuracy, latency and cost per 1K emails for both models side by side.
 
 **Agent evals** (`make evals`, 50 held-out emails, offline part)
 
 | Metric | Result | CI gate |
 |---|---|---|
-| Intent accuracy (classifier + escalation rules) | **94.0%** | ≥ 85% |
-| Tool-routing accuracy (called the expected tool) | **94.0%** | ≥ 85% |
-| Context recall (must-include facts found in tool/RAG results) | **91.9%** | ≥ 80% |
-| Offline latency per email (classify + route + tools + RAG) | **~120–160 ms** | – |
+| Intent accuracy (classifier + escalation rules) | **92.0%** | ≥ 85% |
+| Tool-routing accuracy (called the expected tool) | **92.0%** | ≥ 85% |
+| Context recall (must-include facts found in tool/RAG results) | **86.5%** | ≥ 80% |
+| Offline latency per email (classify + route + tools + RAG) | **51 ms** | – |
 | Groundedness (facts present in the LLM draft) | not measured (needs a key) | ≥ 80% when measured |
 | Citation validity (cited `[Doc § Section]` actually retrieved) | not measured (needs a key) | – |
 | LLM latency and cost per email | not measured (needs a key) | – |
 
-Every remaining context-recall miss comes from the 2 misclassified order-status emails, which went down the wrong branch. The evals found 3 real bugs, all now fixed:
+The evals found 3 real bugs, all now fixed:
 - the migration threw away the reason behind "on hold - payment"
 - warranty end dates for the 29th/30th/31st were off by days
-- RAG only searched the customer's own pump manual even when the email asked about a different pump
+- RAG only searched the customer's own bike manual even when the email asked about a different bike
 
 **Tests**: `pytest`: **26 passed**. They cover cleaning functions, least-privilege rules, the mock Gmail/Calendar, chunking, routing, the missing-key error, and end-to-end graph runs: a complaint is escalated and never auto-replied; a booking waits for approval and then books; a rejected draft sends nothing.
-
-**Full pipeline** (`make all`, models already downloaded): 1 min 53 s.
 
 ---
 
@@ -252,10 +250,10 @@ The `deploy` job in `.github/workflows/ci.yml` runs only on `main`, and only aft
    curl -fsSL https://get.docker.com | sudo sh
    sudo usermod -aG docker ubuntu && exit        # log out and back in so the group applies
    ssh -i your-key.pem ubuntu@<EC2_PUBLIC_IP>
-   git clone https://github.com/<you>/<repo>.git ~/vardhan-copilot
+   git clone https://github.com/<you>/<repo>.git ~/service-copilot
    ```
    For a private repo, add a read-only deploy key to the repo and use the SSH clone URL.
-4. **Put the server's settings in `~/vardhan-copilot/.env`** (never commit it). Copy `.env.example` and set at least `ANTHROPIC_API_KEY` and a real `AGENT_DB_PASSWORD`.
+4. **Put the server's settings in `~/service-copilot/.env`** (never commit it). Copy `.env.example` and set at least `ANTHROPIC_API_KEY` and a real `AGENT_DB_PASSWORD`.
 5. **Add three secrets in GitHub** (Settings → Secrets and variables → Actions):
 
    | Secret | Value |
@@ -278,7 +276,7 @@ The servers are ordinary stdio MCP servers, so any MCP host can use them. In `cl
 ```json
 {
   "mcpServers": {
-    "vardhan-company-db": {
+    "comet-company-db": {
       "command": "/ABSOLUTE/PATH/project/.venv/bin/python",
       "args": ["/ABSOLUTE/PATH/project/05_mcp_servers/company_db_server.py"]
     }

@@ -1,6 +1,6 @@
 """MCP server: company-db. The agent's only door into the company database.
 
-Tools: get_customer, get_order_status, get_pump_history, create_service_ticket.
+Tools: get_customer, get_order_status, get_bike_history, create_service_ticket.
 It connects with the least-privilege agent engine: it can read the v_* views
 and write only service_tickets (+ the audit log, written by the agent itself).
 
@@ -40,14 +40,14 @@ def _in_warranty(warranty_until) -> bool | None:
 
 @mcp.tool()
 def get_customer(email: str) -> dict:
-    """Look up a customer by email. Returns their details and pumps, or found=False."""
+    """Look up a customer by email. Returns their details and bikes, or found=False."""
     customers = _rows("SELECT * FROM v_customers WHERE lower(email) = lower(:email)", email=email.strip())
     if not customers:
         return {"found": False, "email": email}
     customer = customers[0]
-    pumps = _rows("SELECT serial, model, install_date, warranty_until FROM v_pumps WHERE customer_id = :cid",
+    bikes = _rows("SELECT serial, model, install_date, warranty_until FROM v_bikes WHERE customer_id = :cid",
                   cid=customer["customer_id"])
-    return {"found": True, **customer, "pumps": _jsonable(pumps)}
+    return {"found": True, **customer, "bikes": _jsonable(bikes)}
 
 
 @mcp.tool()
@@ -66,35 +66,35 @@ def get_order_status(order_id: str = "", customer_email: str = "") -> dict:
 
 
 @mcp.tool()
-def get_pump_history(serial: str = "", customer_email: str = "") -> dict:
-    """Get a pump's model, install date, warranty status and service history.
-    Give a serial (e.g. VP100-23117) or a customer email (returns all their pumps)."""
+def get_bike_history(serial: str = "", customer_email: str = "") -> dict:
+    """Get a bike's model, install date, warranty status and service history.
+    Give a serial (e.g. CX100-23117) or a customer email (returns all their bikes)."""
     if serial:
-        pumps = _rows("SELECT * FROM v_pumps WHERE upper(serial) = upper(:s)", s=serial.strip())
+        bikes = _rows("SELECT * FROM v_bikes WHERE upper(serial) = upper(:s)", s=serial.strip())
     elif customer_email:
-        pumps = _rows("SELECT * FROM v_pumps WHERE lower(email) = lower(:email)", email=customer_email.strip())
+        bikes = _rows("SELECT * FROM v_bikes WHERE lower(email) = lower(:email)", email=customer_email.strip())
     else:
         return {"found": False, "error": "Give a serial or a customer_email."}
     result = []
-    for pump in pumps:
+    for bike in bikes:
         history = _rows("SELECT created_at, ticket_type, summary, technician, status FROM v_service_history "
-                        "WHERE pump_serial = :s ORDER BY created_at", s=pump["serial"])
-        result.append({**_jsonable([pump])[0], "in_warranty": _in_warranty(pump["warranty_until"]),
+                        "WHERE bike_serial = :s ORDER BY created_at", s=bike["serial"])
+        result.append({**_jsonable([bike])[0], "in_warranty": _in_warranty(bike["warranty_until"]),
                        "service_history": _jsonable(history)})
-    return {"found": bool(result), "pumps": result}
+    return {"found": bool(result), "bikes": result}
 
 
 @mcp.tool()
 def create_service_ticket(customer_email: str, summary: str, ticket_type: str = "repair",
-                          priority: str = "normal", pump_serial: str = "", technician: str = "") -> dict:
+                          priority: str = "normal", bike_serial: str = "", technician: str = "") -> dict:
     """Open a service ticket. ticket_type: repair / complaint / visit. priority: low / normal / high."""
     customer = _rows("SELECT customer_id FROM v_customers WHERE lower(email) = lower(:e)", e=customer_email.strip())
     with agent_engine().begin() as conn:
         result = conn.execute(text("""
-            INSERT INTO service_tickets (customer_id, pump_serial, created_at, ticket_type, priority, status, summary, technician, source)
+            INSERT INTO service_tickets (customer_id, bike_serial, created_at, ticket_type, priority, status, summary, technician, source)
             VALUES (:cid, :serial, :now, :type, :priority, :status, :summary, :tech, 'agent')
             RETURNING ticket_id"""), {
-            "cid": customer[0]["customer_id"] if customer else None, "serial": pump_serial or None,
+            "cid": customer[0]["customer_id"] if customer else None, "serial": bike_serial or None,
             "now": datetime.now(), "type": ticket_type, "priority": priority,
             "status": "scheduled" if ticket_type == "visit" else "open", "summary": summary, "tech": technician or None,
         })

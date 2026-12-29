@@ -27,7 +27,7 @@ rag:              ## 04a: chunk manuals + warranty, embed locally, store in Chro
 	$(PY) 04_rag/build_index.py
 
 ask:              ## 04b: retrieval (offline) + cited answer (LLM)
-	$(PY) 04_rag/ask.py "My booster pump keeps switching on and off with a click"
+	$(PY) 04_rag/ask.py "My folding bike clicks in the middle when I ride"
 
 mock:             ## 05: mock Gmail inbox (30 emails) + technician calendar
 	$(PY) 05_mcp_servers/seed_mock_data.py

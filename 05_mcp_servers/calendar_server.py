@@ -28,7 +28,7 @@ mcp = MCPServer("calendar", log_level="WARNING")
 # Visits are 2 hours. Three possible visits per day, Monday to Saturday.
 SLOT_STARTS = ["09:00", "11:30", "14:30"]
 VISIT_HOURS = 2
-TIMEZONE = "Asia/Kolkata"
+TIMEZONE = "Europe/London"
 
 
 def technicians_with_skill(skill: str) -> list[dict]:
@@ -83,7 +83,7 @@ class RealCalendar:
 
     def busy(self, tech_id: str, start: datetime, end: datetime) -> list[tuple]:
         cal_id = self.calendar_ids.get(tech_id, "primary")
-        body = {"timeMin": start.isoformat() + "+05:30", "timeMax": end.isoformat() + "+05:30",
+        body = {"timeMin": start.astimezone().isoformat(), "timeMax": end.astimezone().isoformat(),
                 "timeZone": TIMEZONE, "items": [{"id": cal_id}]}
         periods = self.api.freebusy().query(body=body).execute()["calendars"][cal_id]["busy"]
         return [(datetime.fromisoformat(p["start"]).replace(tzinfo=None), datetime.fromisoformat(p["end"]).replace(tzinfo=None))

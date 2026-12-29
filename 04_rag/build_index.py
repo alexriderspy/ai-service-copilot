@@ -16,7 +16,7 @@ from embeddings import embed_documents  # noqa: E402
 
 from common.config import CHROMA_DIR, CLIENT_DOCS, EMBEDDINGS  # noqa: E402
 
-COLLECTION = "vardhan_docs"
+COLLECTION = "client_docs"
 
 
 def main() -> None:

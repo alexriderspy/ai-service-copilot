@@ -2,7 +2,7 @@
 
   python 06_agent/run_agent.py m021          # one email
   python 06_agent/run_agent.py --all         # whole mock inbox
-  python 06_agent/run_agent.py m001 --approve "Asha"   # resume a paused email: approve + send
+  python 06_agent/run_agent.py m001 --approve "Sofia"   # resume a paused email: approve + send
 
 Without an LLM key the agent still classifies, routes and calls every tool;
 it stops at draft_reply with a clear message (complaints need no LLM at all).

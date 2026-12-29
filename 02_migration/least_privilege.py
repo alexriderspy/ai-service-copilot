@@ -12,12 +12,12 @@ from sqlalchemy import text
 
 VIEWS = {
     "v_customers": "SELECT customer_id, name, email, phone, city FROM customers",
-    "v_pumps": """SELECT p.serial, p.model, p.install_date, p.warranty_until, p.customer_id, c.name AS customer_name, c.email
-                  FROM pumps p JOIN customers c ON c.customer_id = p.customer_id""",
-    "v_orders": """SELECT o.order_id, o.item, o.amount_inr, o.status, o.status_note, o.order_date, o.expected_delivery, o.courier, o.awb,
+    "v_bikes": """SELECT b.serial, b.model, b.install_date, b.warranty_until, b.customer_id, c.name AS customer_name, c.email
+                  FROM bikes b JOIN customers c ON c.customer_id = b.customer_id""",
+    "v_orders": """SELECT o.order_id, o.item, o.amount_gbp, o.status, o.status_note, o.order_date, o.expected_delivery, o.courier, o.tracking,
                           o.customer_id, c.name AS customer_name, c.email
                    FROM orders o JOIN customers c ON c.customer_id = o.customer_id""",
-    "v_service_history": """SELECT t.ticket_id, t.pump_serial, t.created_at, t.ticket_type, t.priority, t.status, t.summary,
+    "v_service_history": """SELECT t.ticket_id, t.bike_serial, t.created_at, t.ticket_type, t.priority, t.status, t.summary,
                                    t.technician, t.customer_id
                             FROM service_tickets t""",
     "v_technicians": "SELECT tech_id, name, skills FROM technicians",  # no phone numbers for the agent
